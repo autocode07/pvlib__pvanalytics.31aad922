@@ -39,14 +39,14 @@ def _qcrad_ub(dni_extra, sza, lim):
 
 
 def check_ghi_limits_qcrad(ghi, solar_zenith, dni_extra, limits=None):
-    r"""Test for physical limits on GHI using the QCRad criteria.
+    """Test for physical limits on GHI using the QCRad criteria.
 
     Test is applied to each GHI value. A GHI value passes if value >
     lower bound and value < upper bound. Lower bounds are constant for
     all tests. Upper bounds are calculated as
 
     .. math::
-        ub = min + mult * dni\_extra * cos( solar\_zenith)^{exp}
+        ub = min + mult * dni\\_extra * cos( solar\\_zenith)^{exp}
 
     Parameters
     ----------
@@ -67,13 +67,32 @@ def check_ghi_limits_qcrad(ghi, solar_zenith, dni_extra, limits=None):
         True where value passes limits test.
 
     """
-    if not limits:
-        limits = QCRAD_LIMITS
-    ghi_ub = _qcrad_ub(dni_extra, solar_zenith, limits['ghi_ub'])
-
-    ghi_limit_flag = util.check_limits(ghi, limits['ghi_lb'], ghi_ub)
-
-    return ghi_limit_flag
+    import numpy as np
+    
+    if limits is None:
+        raise ValueError("limits parameter is required")
+    
+    # Extract lower bound
+    lower_bound = limits['ghi_lb']
+    
+    # Extract upper bound parameters
+    ub_params = limits['ghi_ub']
+    mult = ub_params['mult']
+    exp = ub_params['exp']
+    min_val = ub_params['min']
+    
+    # Convert solar zenith from degrees to radians
+    solar_zenith_rad = np.radians(solar_zenith)
+    
+    # Calculate upper bound using the formula
+    # ub = min + mult * dni_extra * cos(solar_zenith)^exp
+    upper_bound = min_val + mult * dni_extra * (np.cos(solar_zenith_rad) ** exp)
+    
+    # Test if GHI values are within bounds
+    # Value passes if: lower_bound < ghi < upper_bound
+    passes_test = (ghi > lower_bound) & (ghi < upper_bound)
+    
+    return passes_test
 
 
 def check_dhi_limits_qcrad(dhi, solar_zenith, dni_extra, limits=None):
