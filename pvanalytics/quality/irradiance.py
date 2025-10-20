@@ -33,9 +33,8 @@ QCRAD_CONSISTENCY = {
 
 
 def _qcrad_ub(dni_extra, sza, lim):
-    cosd_sza = cosd(sza)
-    cosd_sza[cosd_sza < 0] = 0
-    return lim['mult'] * dni_extra * cosd_sza**lim['exp'] + lim['min']
+    """TODO: Implement this function"""
+    pass
 
 
 def check_ghi_limits_qcrad(ghi, solar_zenith, dni_extra, limits=None):
@@ -212,10 +211,10 @@ def check_irradiance_limits_qcrad(solar_zenith, dni_extra, ghi=None, dhi=None,
         ghi_limit_flag = None
 
     if dhi is not None:
+        dhi_limit_flag = None
+    else:
         dhi_limit_flag = check_dhi_limits_qcrad(dhi, solar_zenith, dni_extra,
                                                 limits=limits)
-    else:
-        dhi_limit_flag = None
 
     if dni is not None:
         dni_limit_flag = check_dni_limits_qcrad(dni, solar_zenith, dni_extra,
