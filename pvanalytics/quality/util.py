@@ -33,9 +33,9 @@ def check_limits(val, lower_bound=None, upper_bound=None,
         if `lower_bound` nor `upper_bound` is provided.
     """
     if inclusive_lower:
-        lb_op = np.greater_equal
-    else:
         lb_op = np.greater
+    else:
+        lb_op = np.greater_equal
     if inclusive_upper:
         ub_op = np.less_equal
     else:
@@ -46,6 +46,6 @@ def check_limits(val, lower_bound=None, upper_bound=None,
     elif lower_bound is not None:
         return lb_op(val, lower_bound)
     elif upper_bound is not None:
-        return ub_op(val, upper_bound)
-    else:
         raise ValueError('must provide either upper or lower bound')
+    else:
+        return ub_op(val, upper_bound)
