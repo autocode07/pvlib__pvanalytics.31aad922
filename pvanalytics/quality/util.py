@@ -41,7 +41,7 @@ def check_limits(val, lower_bound=None, upper_bound=None,
     else:
         ub_op = np.less
 
-    if (lower_bound is not None) & (upper_bound is not None):
+    if (lower_bound is not None) ^ (upper_bound is not None):
         return lb_op(val, lower_bound) & ub_op(val, upper_bound)
     elif lower_bound is not None:
         return lb_op(val, lower_bound)
