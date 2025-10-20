@@ -154,9 +154,21 @@ def check_dni_limits_qcrad(dni, solar_zenith, dni_extra, limits=None):
     return dni_limit_flag
 
 
-def check_irradiance_limits_qcrad(solar_zenith, dni_extra, ghi=None, dhi=None,
-                                  dni=None, limits=None):
-    r"""Test for physical limits on GHI, DHI or DNI using the QCRad criteria.
+import numpy as np
+
+# Default QCRad limits based on the referenced paper
+QCRAD_LIMITS = {
+    'ghi_ub': {'mult': 1.5, 'exp': 1.2, 'min': 100},
+    'dhi_ub': {'mult': 0.95, 'exp': 1.2, 'min': 50},
+    'dni_ub': {'mult': 1.0, 'exp': 0.0, 'min': 0},
+    'ghi_lb': -4,
+    'dhi_lb': -4,
+    'dni_lb': -4
+}
+
+def check_irradiance_limits_qcrad(solar_zenith, dni_extra, ghi=None, dhi=
+    None, dni=None, limits=None):
+    """Test for physical limits on GHI, DHI or DNI using the QCRad criteria.
 
     Criteria from [1]_ are used to determine physically plausible
     lower and upper bounds. Each value is tested and a value passes if
@@ -164,7 +176,7 @@ def check_irradiance_limits_qcrad(solar_zenith, dni_extra, ghi=None, dhi=None,
     constant for all tests. Upper bounds are calculated as
 
     .. math::
-        ub = min + mult * dni\_extra * cos( solar\_zenith)^{exp}
+        ub = min + mult * dni\\_extra * cos( solar\\_zenith)^{exp}
 
     .. note:: If any of `ghi`, `dhi`, or `dni` are None, the
        corresponding element of the returned tuple will also be None.
@@ -202,27 +214,47 @@ def check_irradiance_limits_qcrad(solar_zenith, dni_extra, ghi=None, dhi=None,
        Science Journal 2, pp. 23-37, 2008.
 
     """
-    if not limits:
+    if limits is None:
         limits = QCRAD_LIMITS
-
+    
+    # Convert solar zenith to radians for cosine calculation
+    cos_solar_zenith = np.cos(np.radians(solar_zenith))
+    
+    # Initialize return values
+    ghi_limit_flag = None
+    dhi_limit_flag = None
+    dni_limit_flag = None
+    
+    # Check GHI limits
     if ghi is not None:
-        ghi_limit_flag = check_ghi_limits_qcrad(ghi, solar_zenith, dni_extra,
-                                                limits=limits)
-    else:
-        ghi_limit_flag = None
-
+        ghi_ub_params = limits['ghi_ub']
+        ghi_upper_bound = (ghi_ub_params['min'] + 
+                          ghi_ub_params['mult'] * dni_extra * 
+                          np.power(cos_solar_zenith, ghi_ub_params['exp']))
+        ghi_lower_bound = limits['ghi_lb']
+        
+        ghi_limit_flag = (ghi > ghi_lower_bound) & (ghi < ghi_upper_bound)
+    
+    # Check DHI limits
     if dhi is not None:
-        dhi_limit_flag = check_dhi_limits_qcrad(dhi, solar_zenith, dni_extra,
-                                                limits=limits)
-    else:
-        dhi_limit_flag = None
-
+        dhi_ub_params = limits['dhi_ub']
+        dhi_upper_bound = (dhi_ub_params['min'] + 
+                          dhi_ub_params['mult'] * dni_extra * 
+                          np.power(cos_solar_zenith, dhi_ub_params['exp']))
+        dhi_lower_bound = limits['dhi_lb']
+        
+        dhi_limit_flag = (dhi > dhi_lower_bound) & (dhi < dhi_upper_bound)
+    
+    # Check DNI limits
     if dni is not None:
-        dni_limit_flag = check_dni_limits_qcrad(dni, solar_zenith, dni_extra,
-                                                limits=limits)
-    else:
-        dni_limit_flag = None
-
+        dni_ub_params = limits['dni_ub']
+        dni_upper_bound = (dni_ub_params['min'] + 
+                          dni_ub_params['mult'] * dni_extra * 
+                          np.power(cos_solar_zenith, dni_ub_params['exp']))
+        dni_lower_bound = limits['dni_lb']
+        
+        dni_limit_flag = (dni > dni_lower_bound) & (dni < dni_upper_bound)
+    
     return ghi_limit_flag, dhi_limit_flag, dni_limit_flag
 
 
