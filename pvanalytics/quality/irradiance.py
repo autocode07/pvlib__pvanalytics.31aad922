@@ -233,15 +233,32 @@ def _get_bounds(bounds):
 
 
 def _check_irrad_ratio(ratio, ghi, sza, bounds):
-    # unpack bounds dict
+    """Check if irradiance ratio is within acceptable bounds.
+    
+    Parameters
+    ----------
+    ratio : Series
+        Irradiance ratio values
+    ghi : Series
+        Global horizontal irradiance values in W/m^2
+    sza : Series
+        Solar zenith angle in degrees
+    bounds : dict
+        Dictionary containing 'zenith_bounds', 'ghi_bounds', and 'ratio_bounds'
+        
+    Returns
+    -------
+    Series
+        True where ratio passes all bound checks
+    """
     ghi_lb, ghi_ub, sza_lb, sza_ub, ratio_lb, ratio_ub = _get_bounds(bounds)
-    # for zenith set inclusive_lower to handle edge cases, e.g., zenith=0
-    return (
-        util.check_limits(sza, lower_bound=sza_lb,
-                          upper_bound=sza_ub, inclusive_lower=True)
-        & util.check_limits(ghi, lower_bound=ghi_lb, upper_bound=ghi_ub)
-        & util.check_limits(ratio, lower_bound=ratio_lb, upper_bound=ratio_ub)
-    )
+    
+    # Check if all conditions are met
+    zenith_check = (sza >= sza_lb) & (sza <= sza_ub)
+    ghi_check = (ghi >= ghi_lb) & (ghi <= ghi_ub)
+    ratio_check = (ratio >= ratio_lb) & (ratio <= ratio_ub)
+    
+    return zenith_check & ghi_check & ratio_check
 
 
 def check_irradiance_consistency_qcrad(ghi, solar_zenith, dhi, dni,
