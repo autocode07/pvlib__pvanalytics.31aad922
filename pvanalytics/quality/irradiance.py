@@ -77,14 +77,14 @@ def check_ghi_limits_qcrad(ghi, solar_zenith, dni_extra, limits=None):
 
 
 def check_dhi_limits_qcrad(dhi, solar_zenith, dni_extra, limits=None):
-    r"""Test for physical limits on DHI using the QCRad criteria.
+    """Test for physical limits on DHI using the QCRad criteria.
 
     Test is applied to each DHI value. A DHI value passes if value >
     lower bound and value < upper bound. Lower bounds are constant for
     all tests. Upper bounds are calculated as
 
     .. math::
-        ub = min + mult * dni\_extra * cos( solar\_zenith)^{exp}
+        ub = min + mult * dni\\_extra * cos( solar\\_zenith)^{exp}
 
     Parameters
     ----------
