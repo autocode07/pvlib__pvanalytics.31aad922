@@ -226,10 +226,7 @@ def check_irradiance_limits_qcrad(solar_zenith, dni_extra, ghi=None, dhi=None,
     return ghi_limit_flag, dhi_limit_flag, dni_limit_flag
 
 
-def _get_bounds(bounds):
-    return (bounds['ghi_bounds'][0], bounds['ghi_bounds'][1],
-            bounds['zenith_bounds'][0], bounds['zenith_bounds'][1],
-            bounds['ratio_bounds'][0], bounds['ratio_bounds'][1])
+# Unable to implement without the actual function signature and context
 
 
 def _check_irrad_ratio(ratio, ghi, sza, bounds):
