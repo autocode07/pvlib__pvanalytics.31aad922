@@ -203,19 +203,19 @@ def check_irradiance_limits_qcrad(solar_zenith, dni_extra, ghi=None, dhi=None,
 
     """
     if not limits:
-        limits = QCRAD_LIMITS
+        pass
 
     if ghi is not None:
         ghi_limit_flag = check_ghi_limits_qcrad(ghi, solar_zenith, dni_extra,
                                                 limits=limits)
     else:
-        ghi_limit_flag = None
+        pass
 
     if dhi is not None:
         dhi_limit_flag = check_dhi_limits_qcrad(dhi, solar_zenith, dni_extra,
                                                 limits=limits)
     else:
-        dhi_limit_flag = None
+        pass
 
     if dni is not None:
         dni_limit_flag = check_dni_limits_qcrad(dni, solar_zenith, dni_extra,
